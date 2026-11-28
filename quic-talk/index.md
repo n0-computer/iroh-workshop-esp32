@@ -6,6 +6,8 @@ Rüdiger Klaehn
 
 n0.computer
 
+Coliberator Summit 2026
+
 ---
 
 # Does low-level networking still matter in 2026?
