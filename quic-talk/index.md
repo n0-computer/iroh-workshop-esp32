@@ -12,8 +12,13 @@ Coliberator Summit 2026
 
 # Does low-level networking still matter in 2026?
 
-![](public/images/meijer-comic.png)
-
+<div style="display:flex; align-items:center; gap:48px; margin-top:24px">
+<img src="public/images/meijer-photo.jpg" alt="w:680" style="margin:0; border-radius:8px">
+<div>
+<div style="position:relative; background:#f3f4f6; border-radius:28px; padding:28px 32px; font-size:38px; line-height:1.25; font-weight:600">Lean and Python is all that matters.<span style="position:absolute; left:-26px; top:50%; margin-top:-18px; border:18px solid transparent; border-right:26px solid #f3f4f6; border-left:0"></span></div>
+<p style="color:#888; font-size:24px; margin:20px 0 0 8px">Erik Meijer, 2026</p>
+</div>
+</div>
 ---
 
 # QUIC by the numbers
