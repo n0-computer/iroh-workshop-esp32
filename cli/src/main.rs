@@ -7,6 +7,7 @@
 //! ```sh
 //! cargo run --release -- <endpoint-id>
 //! cargo run --release -- <endpoint-id> --relay-only
+//! cargo run --release -- <endpoint-id> --color ff8800 --count 20
 //! ```
 
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -20,9 +21,9 @@ use light_protocol::{rgb, v1, v2, v3};
 struct Args {
     /// The device's endpoint id, from its serial console.
     endpoint_id: EndpointId,
-    /// How many requests to time.
-    #[arg(short, long, default_value_t = 20)]
-    count: usize,
+    /// How many requests to time [default: 20, or 1 with `--color`].
+    #[arg(short, long)]
+    count: Option<usize>,
     /// Pause between requests, in ms.
     #[arg(short, long, default_value_t = 200)]
     interval: u64,
@@ -50,6 +51,7 @@ struct Args {
     #[arg(long, requires = "v3")]
     delay: Option<u16>,
     /// Step 6: set the RGB LED to this color, as hex (`ff8800`), then exit.
+    /// With `--count`, set it that many times and time each.
     #[arg(long, value_parser = parse_color, conflicts_with_all = ["v2", "v3"])]
     color: Option<rgb::Color>,
 }
@@ -100,18 +102,30 @@ async fn main() -> Result<()> {
     if let Some(color) = args.color {
         let start = Instant::now();
         let conn = endpoint.connect(args.endpoint_id, rgb::ALPN).await?;
+        println!("{} connected in {:?}, key exchange {}", now(), start.elapsed(), key_exchange(&conn));
         let client = irpc::Client::<rgb::RgbProtocol>::boxed(conn.clone());
-        let c = client.rpc(color).await?;
-        println!(
-            "{} color #{:02x}{:02x}{:02x} in {:?} via {}, key exchange {}",
-            now(),
-            c.r,
-            c.g,
-            c.b,
-            start.elapsed(),
-            path(&conn),
-            key_exchange(&conn)
-        );
+        let mut times = Vec::new();
+        for i in 0..args.count.unwrap_or(1) {
+            if i > 0 {
+                tokio::time::sleep(Duration::from_millis(args.interval)).await;
+            }
+            let start = Instant::now();
+            let c = client.rpc(color).await?;
+            let elapsed = start.elapsed();
+            times.push(elapsed);
+            println!(
+                "{} color #{:02x}{:02x}{:02x} {:>7.1} ms  via {}",
+                now(),
+                c.r,
+                c.g,
+                c.b,
+                ms(elapsed),
+                path(&conn)
+            );
+        }
+        if times.len() > 1 {
+            print_summary(times);
+        }
         conn.close(0u32.into(), b"bye");
         endpoint.close().await;
         return Ok(());
@@ -166,8 +180,9 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
-    let mut times = Vec::with_capacity(args.count);
-    for i in 0..args.count {
+    let count = args.count.unwrap_or(20);
+    let mut times = Vec::with_capacity(count);
+    for i in 0..count {
         let on = i % 2 == 0;
         let start = Instant::now();
         light.set(on).await?;
@@ -177,6 +192,13 @@ async fn main() -> Result<()> {
         tokio::time::sleep(Duration::from_millis(args.interval)).await;
     }
 
+    print_summary(times);
+    conn.close(0u32.into(), b"bye");
+    endpoint.close().await;
+    Ok(())
+}
+
+fn print_summary(mut times: Vec<Duration>) {
     times.sort();
     println!(
         "min {:.1} ms, median {:.1} ms, max {:.1} ms",
@@ -184,9 +206,6 @@ async fn main() -> Result<()> {
         ms(times[times.len() / 2]),
         ms(times[times.len() - 1]),
     );
-    conn.close(0u32.into(), b"bye");
-    endpoint.close().await;
-    Ok(())
 }
 
 /// The path the connection uses right now, with QUIC's RTT estimate for it.
