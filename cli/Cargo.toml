@@ -14,4 +14,6 @@ light-protocol = { path = "../protocol" }
 # For the negotiated key exchange, which iroh doesn't expose: the QUIC stack
 # under iroh, the same version.
 noq = { version = "1.7", default-features = false }
+# iroh's logs, with RUST_LOG, e.g. RUST_LOG=iroh=debug.
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
