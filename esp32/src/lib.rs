@@ -11,7 +11,6 @@
 //! }
 //! ```
 
-mod quic_crypto_provider;
 #[cfg(feature = "wifi-config")]
 mod wifi;
 
@@ -198,7 +197,9 @@ pub struct N0;
 impl Preset for N0 {
     fn apply(self, builder: Builder) -> Builder {
         builder
-            .crypto_provider(Arc::new(quic_crypto_provider::provider()))
+            // The C5's hardware for certificate checks and hashing, software for
+            // the key exchange (X25519MLKEM768, X25519), Ed25519 and AES-GCM.
+            .crypto_provider(Arc::new(rustls_esp32::provider()))
             .relay_mode(iroh::RelayMode::Default)
             .address_lookup(PkarrPublisher::n0_dns())
             .address_lookup(DnsAddressLookup::n0_dns())
