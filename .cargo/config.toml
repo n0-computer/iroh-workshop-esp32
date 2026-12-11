@@ -11,7 +11,11 @@ linker = "ldproxy"
 # `--no-reset` needs `--non-interactive`, so the monitor has no CTRL+R.
 runner = "espflash flash --monitor --non-interactive --no-reset"
 # ldproxy reports on stderr, which newer nightlies turn into warnings.
-rustflags = ["--cfg", "espidf_time64", "-Alinker_messages"]
+#
+# `sha2_backend_soft="compact"`: SHA-512 in software (Ed25519 uses it) as a
+# loop. Fully unrolled it's 42 KB of code, more than the flash cache holds, so
+# every block reloads it from flash: ~3 ms per 128 bytes instead of ~60 us.
+rustflags = ["--cfg", "espidf_time64", "-Alinker_messages", "--cfg", "sha2_backend_soft=\"compact\""]
 
 [unstable]
 build-std = ["std", "panic_abort"]
