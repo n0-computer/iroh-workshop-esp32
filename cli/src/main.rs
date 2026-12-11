@@ -1,5 +1,5 @@
 //! Times light switch requests to a device (step 3, step 4 with `--v2`, or
-//! step 5 with `--v3`), to
+//! step 5 with `--v3`), or sets the color of step 6's RGB LED (`--color`), to
 //! see where the time
 //! goes: run it with `--relay-only` to take the same path as the browser, and
 //! without to let iroh go direct over the LAN.
@@ -14,7 +14,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use anyhow::Result;
 use clap::Parser;
 use iroh::{endpoint::presets, Endpoint, EndpointId};
-use light_protocol::{v1, v2, v3};
+use light_protocol::{rgb, v1, v2, v3};
 
 #[derive(Parser)]
 struct Args {
@@ -49,6 +49,18 @@ struct Args {
     /// before the lamp switches in automatic mode (step 5).
     #[arg(long, requires = "v3")]
     delay: Option<u16>,
+    /// Step 6: set the RGB LED to this color, as hex (`ff8800`), then exit.
+    #[arg(long, value_parser = parse_color, conflicts_with_all = ["v2", "v3"])]
+    color: Option<rgb::Color>,
+}
+
+fn parse_color(s: &str) -> Result<rgb::Color, String> {
+    let s = s.trim_start_matches('#');
+    let v = u32::from_str_radix(s, 16).map_err(|_| "hex, like ff8800")?;
+    if s.len() != 6 {
+        return Err("six hex digits, like ff8800".into());
+    }
+    Ok(rgb::Color { r: (v >> 16) as u8, g: (v >> 8) as u8, b: v as u8 })
 }
 
 fn parse_on_off(s: &str) -> Result<bool, String> {
@@ -84,6 +96,17 @@ async fn main() -> Result<()> {
         builder = builder.clear_ip_transports();
     }
     let endpoint = builder.bind().await?;
+
+    if let Some(color) = args.color {
+        let start = Instant::now();
+        let conn = endpoint.connect(args.endpoint_id, rgb::ALPN).await?;
+        let client = irpc::Client::<rgb::RgbProtocol>::boxed(conn.clone());
+        let c = client.rpc(color).await?;
+        println!("{} color #{:02x}{:02x}{:02x} in {:?} via {}", now(), c.r, c.g, c.b, start.elapsed(), path(&conn));
+        conn.close(0u32.into(), b"bye");
+        endpoint.close().await;
+        return Ok(());
+    }
 
     let start = Instant::now();
     let alpn = if args.v3 {

@@ -4,6 +4,7 @@
 //! Each version has its own ALPN, so a page for one version never talks to a
 //! device running another.
 
+pub mod rgb;
 pub mod v1;
 pub mod v2;
 pub mod v3;

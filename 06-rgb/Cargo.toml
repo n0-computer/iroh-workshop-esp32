@@ -1,0 +1,19 @@
+[package]
+name = "rgb"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+esp32 = { path = "../esp32" }
+light-protocol = { path = "../protocol" }
+log = "0.4"
+# Needed directly, not just through `esp32`: build.rs only gets the ESP-IDF
+# linker arguments from a direct dependency.
+esp-idf-svc = "0.53"
+iroh = { version = "1.7", default-features = false }
+irpc = { version = "1", default-features = false, features = ["iroh"] }
+tokio = { version = "1", features = ["sync", "time", "macros"] }
+
+[build-dependencies]
+embuild = "0.33"

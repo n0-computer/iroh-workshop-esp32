@@ -24,6 +24,7 @@ use std::time::Duration;
 use esp_idf_svc::eventloop::EspSystemEventLoop;
 use esp_idf_svc::hal::adc::ADC1;
 use esp_idf_svc::hal::gpio::Pins;
+use esp_idf_svc::hal::ledc::LEDC;
 use esp_idf_svc::hal::modem::Modem;
 use esp_idf_svc::hal::peripherals::Peripherals;
 use esp_idf_svc::nvs::{EspDefaultNvsPartition, EspNvs};
@@ -37,6 +38,8 @@ pub struct Board {
     pub modem: Modem<'static>,
     pub adc1: ADC1<'static>,
     pub pins: Pins,
+    /// PWM, for dimming LEDs.
+    pub ledc: LEDC,
     pub sys_loop: EspSystemEventLoop,
     pub nvs: EspDefaultNvsPartition,
 }
@@ -69,6 +72,7 @@ pub fn init() -> Board {
         modem: peripherals.modem,
         adc1: peripherals.adc1,
         pins: peripherals.pins,
+        ledc: peripherals.ledc,
         sys_loop: EspSystemEventLoop::take().expect("Failed to take event loop"),
         nvs: EspDefaultNvsPartition::take().expect("Failed to take NVS partition"),
     }

@@ -8,7 +8,7 @@ use esp_idf_svc::hal::modem::Modem;
 use esp_idf_svc::nvs::EspDefaultNvsPartition;
 use esp_idf_svc::sntp::EspSntp;
 use esp_idf_svc::wifi::{AuthMethod, BlockingWifi, ClientConfiguration, Configuration, EspWifi};
-use log::info;
+use log::{info, warn};
 
 use crate::sync_clock;
 
@@ -23,9 +23,24 @@ const WIFI_CONFIG: &str = match option_env!("WIFI_CONFIG") {
 
 /// A joined WiFi network. Keep it alive: dropping it disconnects.
 pub struct Wifi {
-    _wifi: BlockingWifi<EspWifi<'static>>,
+    wifi: BlockingWifi<EspWifi<'static>>,
     _sntp: EspSntp<'static>,
     pub ip: Ipv4Addr,
+}
+
+impl Wifi {
+    /// If the connection dropped, start joining again, without waiting for it.
+    /// Call every few seconds. SNTP and DHCP pick up again on their own once
+    /// it's back.
+    pub fn keep_connected(&mut self) {
+        let wifi = self.wifi.wifi_mut();
+        if !wifi.is_connected().unwrap_or(false) {
+            warn!("WiFi disconnected, reconnecting");
+            if let Err(err) = wifi.connect() {
+                warn!("WiFi reconnect failed: {err}");
+            }
+        }
+    }
 }
 
 /// Join the network from `WIFI_CONFIG` and set the clock via SNTP.
@@ -65,7 +80,7 @@ pub fn connect_wifi(
     info!("WiFi connected, IP {ip}");
 
     Wifi {
-        _wifi: wifi,
+        wifi,
         _sntp: sync_clock(),
         ip: Ipv4Addr::from(ip.octets()),
     }
