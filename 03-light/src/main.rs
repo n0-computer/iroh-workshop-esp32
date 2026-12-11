@@ -6,7 +6,7 @@
 
 use esp_idf_svc::hal::gpio::PinDriver;
 use iroh::protocol::Router;
-use irpc_iroh::IrohProtocol;
+use irpc::iroh::IrohProtocol;
 use light_protocol::v1::{LightMessage, LightProtocol, ALPN};
 use log::info;
 
@@ -31,7 +31,7 @@ async fn main() {
     // Incoming requests for ALPN end up in `requests`.
     let (sender, mut requests) = tokio::sync::mpsc::channel(4);
     let _router = Router::builder(endpoint)
-        .accept(ALPN, IrohProtocol::<LightProtocol>::with_sender(sender))
+        .accept(ALPN, IrohProtocol::<LightProtocol>::new(irpc::LocalSender::from(sender)))
         .spawn();
 
     let mut on = false;

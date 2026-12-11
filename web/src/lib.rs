@@ -58,14 +58,14 @@ impl Node {
     /// Step 3: the light switch, protocol version 1.
     pub fn light_v1(&self, endpoint_id: String) -> Result<LightV1, JsError> {
         let id = parse_id(&endpoint_id)?;
-        let client = irpc_iroh::client(self.endpoint.clone(), id, v1::ALPN);
+        let client = irpc::Client::iroh(self.endpoint.clone(), id, v1::ALPN);
         Ok(LightV1 { client })
     }
 
     /// Step 4: the light switch with a button, protocol version 2.
     pub fn light_v2(&self, endpoint_id: String) -> Result<LightV2, JsError> {
         let id = parse_id(&endpoint_id)?;
-        let client = irpc_iroh::client(self.endpoint.clone(), id, v2::ALPN);
+        let client = irpc::Client::iroh(self.endpoint.clone(), id, v2::ALPN);
         Ok(LightV2 { client })
     }
 
@@ -73,7 +73,7 @@ impl Node {
     /// `pair…` ticket from provisioning.
     pub fn light_v3(&self, endpoint_id: String) -> Result<LightV3, JsError> {
         let id = parse_id(&endpoint_id)?;
-        let client = irpc_iroh::client(self.endpoint.clone(), id, v3::ALPN);
+        let client = irpc::Client::iroh(self.endpoint.clone(), id, v3::ALPN);
         Ok(LightV3 { client })
     }
 }

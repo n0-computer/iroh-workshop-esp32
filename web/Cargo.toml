@@ -15,9 +15,8 @@ wasm-bindgen-futures = "0.4"
 console_error_panic_hook = "0.1.7"
 js-sys = "0.3"
 # iroh in the browser: no UDP there, so it reaches the devices over a relay.
-iroh = { version = "1.3", default-features = false, features = ["tls-ring"] }
-irpc = { version = "0.17", default-features = false, features = ["rpc", "derive", "spans"] }
-irpc-iroh = "0.17"
+iroh = { version = "1.7", default-features = false, features = ["tls-ring"] }
+irpc = { version = "1", default-features = false, features = ["iroh", "derive"] }
 light-protocol = { path = "../protocol" }
 # wasm32 has no OS RNG; route getrandom to the browser (see .cargo/config.toml).
 getrandom = { version = "0.3", features = ["wasm_js"] }

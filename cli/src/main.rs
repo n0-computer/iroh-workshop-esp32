@@ -14,7 +14,6 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use anyhow::Result;
 use clap::Parser;
 use iroh::{endpoint::presets, Endpoint, EndpointId};
-use irpc_iroh::IrohRemoteConnection;
 use light_protocol::{v1, v2, v3};
 
 #[derive(Parser)]
@@ -96,7 +95,7 @@ async fn main() -> Result<()> {
     };
     let conn = endpoint.connect(args.endpoint_id, alpn).await?;
     println!("{} connected in {:?}", now(), start.elapsed());
-    let remote = IrohRemoteConnection::new(conn.clone());
+    let remote = conn.clone();
     let light = if args.v3 {
         Light::V3(irpc::Client::boxed(remote))
     } else if args.v2 {

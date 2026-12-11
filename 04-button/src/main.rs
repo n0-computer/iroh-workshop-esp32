@@ -9,7 +9,7 @@ use std::time::Duration;
 use esp_idf_svc::hal::gpio::{PinDriver, Pull};
 use iroh::protocol::Router;
 use irpc::channel::mpsc;
-use irpc_iroh::IrohProtocol;
+use irpc::iroh::IrohProtocol;
 use light_protocol::v2::{LightMessage, LightProtocol, ALPN};
 use log::info;
 
@@ -36,7 +36,7 @@ async fn main() {
 
     let (sender, mut requests) = tokio::sync::mpsc::channel(4);
     let _router = Router::builder(endpoint)
-        .accept(ALPN, IrohProtocol::<LightProtocol>::with_sender(sender))
+        .accept(ALPN, IrohProtocol::<LightProtocol>::new(irpc::LocalSender::from(sender)))
         .spawn();
 
     let mut on = false;

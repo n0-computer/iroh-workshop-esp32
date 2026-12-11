@@ -34,7 +34,7 @@ use iroh_provision_esp_idf::{
     StationWifi,
 };
 use irpc::channel::mpsc;
-use irpc_iroh::IrohProtocol;
+use irpc::iroh::IrohProtocol;
 use light_protocol::v3::{LightMessage, LightProtocol, LightState, Settings, ALPN};
 use log::{info, warn};
 use sensor::LightSensor;
@@ -91,7 +91,7 @@ async fn main() {
 
     let (sender, mut requests) = tokio::sync::mpsc::channel(4);
     let _router = Router::builder(endpoint)
-        .accept(ALPN, IrohProtocol::<LightProtocol>::with_sender(sender))
+        .accept(ALPN, IrohProtocol::<LightProtocol>::new(irpc::LocalSender::from(sender)))
         .spawn();
 
     let mut watchers: Vec<mpsc::Sender<LightState>> = Vec::new();

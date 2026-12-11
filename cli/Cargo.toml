@@ -8,8 +8,7 @@ description = "Times light switch requests to a device, directly or over the rel
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
-iroh = "1.3"
-irpc = { version = "0.17", default-features = false, features = ["rpc", "derive", "spans"] }
-irpc-iroh = "0.17"
+iroh = "1.7"
+irpc = { version = "1", default-features = false, features = ["iroh", "derive"] }
 light-protocol = { path = "../protocol" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
