@@ -11,4 +11,7 @@ clap = { version = "4", features = ["derive"] }
 iroh = "1.7"
 irpc = { version = "1", default-features = false, features = ["iroh", "derive"] }
 light-protocol = { path = "../protocol" }
+# For the negotiated key exchange, which iroh doesn't expose: the QUIC stack
+# under iroh, the same version.
+noq = { version = "1.7", default-features = false }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }

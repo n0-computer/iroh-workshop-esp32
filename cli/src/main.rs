@@ -102,7 +102,16 @@ async fn main() -> Result<()> {
         let conn = endpoint.connect(args.endpoint_id, rgb::ALPN).await?;
         let client = irpc::Client::<rgb::RgbProtocol>::boxed(conn.clone());
         let c = client.rpc(color).await?;
-        println!("{} color #{:02x}{:02x}{:02x} in {:?} via {}", now(), c.r, c.g, c.b, start.elapsed(), path(&conn));
+        println!(
+            "{} color #{:02x}{:02x}{:02x} in {:?} via {}, key exchange {}",
+            now(),
+            c.r,
+            c.g,
+            c.b,
+            start.elapsed(),
+            path(&conn),
+            key_exchange(&conn)
+        );
         conn.close(0u32.into(), b"bye");
         endpoint.close().await;
         return Ok(());
@@ -117,7 +126,7 @@ async fn main() -> Result<()> {
         v1::ALPN
     };
     let conn = endpoint.connect(args.endpoint_id, alpn).await?;
-    println!("{} connected in {:?}", now(), start.elapsed());
+    println!("{} connected in {:?}, key exchange {}", now(), start.elapsed(), key_exchange(&conn));
     let remote = conn.clone();
     let light = if args.v3 {
         Light::V3(irpc::Client::boxed(remote))
@@ -188,6 +197,14 @@ fn path(conn: &iroh::endpoint::Connection) -> String {
     };
     let kind = if path.is_relay() { "relay" } else { "direct" };
     format!("{kind} (rtt {:.1} ms)", ms(path.rtt()))
+}
+
+/// The TLS key exchange group the handshake used: X25519MLKEM768 is post-quantum.
+fn key_exchange(conn: &iroh::endpoint::Connection) -> String {
+    conn.handshake_data()
+        .and_then(|data| data.downcast::<noq::crypto::rustls::HandshakeData>().ok())
+        .and_then(|data| data.negotiated_key_exchange_group)
+        .map_or("?".into(), |group| format!("{group:?}"))
 }
 
 fn print_state(state: &v3::LightState) {

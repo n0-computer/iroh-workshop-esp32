@@ -1566,6 +1566,7 @@ dependencies = [
  "iroh",
  "irpc",
  "light-protocol",
+ "noq",
  "tokio",
 ]
 
