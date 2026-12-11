@@ -6,8 +6,11 @@ CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
 
 # The tokio runtime runs all async code on the main task's stack, and iroh's
-# relay path goes deep. This stack is internal SRAM.
-CONFIG_ESP_MAIN_TASK_STACK_SIZE=98304
+# relay path goes deep. So does the post-quantum key exchange: ML-KEM-768 keygen
+# alone takes 41 KB of stack. Measured peak with both, on step 3: 102 KB. Only
+# the task being polled is on the stack, so concurrent handshakes don't add up.
+# This stack is internal SRAM: at 128 KB, at least 56 KB of it stayed free.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=131072
 
 # PSRAM: iroh's heap (relay, discovery, QUIC/TLS buffers) lives there.
 CONFIG_SPIRAM=y

@@ -18,7 +18,7 @@ esp-idf-svc = "0.53"
 iroh = { version = "1.7", default-features = false }
 tokio = { version = "1", features = ["rt"] }
 # Pure-Rust crypto for rustls: ring and aws-lc don't build for these targets.
-rustls-rustcrypto = { git = "https://github.com/n0-computer/rustls-rustcrypto", branch = "feature-flag-algorithms-v0.0.2", default-features = false, features = ["std", "p256", "p384"] }
+rustls-rustcrypto = { git = "https://github.com/n0-computer/rustls-rustcrypto", branch = "n0-embedded", default-features = false, features = ["std", "p256", "p384", "ml-kem"] }
 rustls = { version = "0.23", default-features = false }
 aes = "0.8"
 aes-gcm = "0.10"

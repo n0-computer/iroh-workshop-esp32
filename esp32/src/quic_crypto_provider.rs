@@ -3,7 +3,8 @@
 //! rustls-rustcrypto provides TLS 1.3 cipher suites but leaves `quic: None`.
 //! This module adds QUIC header protection and packet encryption for
 //! AES-128-GCM (required for QUIC initial handshake).
-//! Stripped down for ESP32: AES-128-GCM only, X25519 only — no ChaCha20, no NIST curves.
+//! Stripped down for ESP32: AES-128-GCM only, and X25519MLKEM768 and X25519
+//! for the key exchange: no ChaCha20, no NIST curves.
 
 use aes::cipher::{BlockEncrypt, KeyInit as AesKeyInit};
 use aes_gcm::aead::AeadInPlace as _;
@@ -32,12 +33,18 @@ pub fn provider() -> CryptoProvider {
         })
         .collect();
 
-    // Keep only X25519 — drop P-256 and P-384 to save binary size.
-    // iroh uses ed25519/X25519 for node identity, no need for NIST curves.
+    // The post-quantum hybrid first, as iroh's default provider does, then plain
+    // X25519 for peers without it. Drop P-256 and P-384 to save binary size:
+    // iroh uses ed25519/X25519 for endpoint identity, no need for NIST curves.
     let kx_groups = base
         .kx_groups
         .into_iter()
-        .filter(|g| g.name() == rustls::NamedGroup::X25519)
+        .filter(|g| {
+            matches!(
+                g.name(),
+                rustls::NamedGroup::X25519MLKEM768 | rustls::NamedGroup::X25519
+            )
+        })
         .collect();
 
     CryptoProvider {
