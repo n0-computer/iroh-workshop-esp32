@@ -10,8 +10,11 @@ use iroh::{endpoint::presets, EndpointId};
 use iroh_provision::client::Session;
 use iroh_provision::{Network, PairingTicket, Status};
 use iroh_provision_ble::web::WebTransport;
-use light_protocol::{v1, v2, v3};
+use light_protocol::{rgb, v1, v2, v3};
 use wasm_bindgen::prelude::*;
+
+mod wheel;
+pub use wheel::{color_wheel, hsv_to_rgb, rgb_to_hsv, Hsv, Rgb};
 
 #[wasm_bindgen(start)]
 fn start() {
@@ -76,6 +79,36 @@ impl Node {
         let client = irpc::Client::iroh(self.endpoint.clone(), id, v3::ALPN);
         Ok(LightV3 { client })
     }
+
+    /// Step 6: the RGB LED.
+    pub fn rgb(&self, endpoint_id: String) -> Result<RgbLed, JsError> {
+        let id = parse_id(&endpoint_id)?;
+        let client = irpc::Client::iroh(self.endpoint.clone(), id, rgb::ALPN);
+        Ok(RgbLed { client })
+    }
+}
+
+#[wasm_bindgen]
+pub struct RgbLed {
+    client: irpc::Client<rgb::RgbProtocol>,
+}
+
+#[wasm_bindgen]
+impl RgbLed {
+    /// Set the color, for the device's override time (10 s); resolves with
+    /// the new color.
+    pub async fn set(&self, color: &Rgb) -> Result<Rgb, JsError> {
+        let color = rgb::Color { r: color.r, g: color.g, b: color.b };
+        Ok(from_color(self.client.rpc(color).await.map_err(js_err)?))
+    }
+
+    pub async fn get(&self) -> Result<Rgb, JsError> {
+        Ok(from_color(self.client.rpc(rgb::Get).await.map_err(js_err)?))
+    }
+}
+
+fn from_color(c: rgb::Color) -> Rgb {
+    Rgb { r: c.r, g: c.g, b: c.b }
 }
 
 #[wasm_bindgen]

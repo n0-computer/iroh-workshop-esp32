@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Step 6: RGB LED</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Step 6: RGB LED</h1>
+      <p class="subtitle">Pick a color for the LED. It shows it for 10 seconds, then goes back to following the clock.</p>
+      <div class="card" id="connect-form">
+        <label for="endpoint-id">Endpoint id (from the serial console) or pairing ticket</label>
+        <input id="endpoint-id" type="text" autocomplete="off" spellcheck="false" />
+        <button id="connect" type="button" disabled>connect</button>
+      </div>
+      <div class="card connected" id="connected" hidden>
+        <span>connected to <code id="peer"></code></span>
+        <button id="change" type="button" class="secondary">connect to another</button>
+      </div>
+      <div class="card" id="rgb-card" hidden>
+        <div class="rgb-row">
+          <!-- Hue around the wheel, saturation from the center out. -->
+          <div class="wheel">
+            <canvas id="wheel" width="256" height="256" aria-label="color"></canvas>
+            <div class="marker" id="marker"></div>
+          </div>
+          <div class="rgb-side">
+            <div class="swatch" id="swatch"></div>
+            <code id="hex"></code>
+          </div>
+        </div>
+        <label for="v">brightness</label>
+        <input id="v" type="range" min="0" max="1" step="0.01" value="1" />
+      </div>
+      <output id="result" class="result"></output>
+      <p class="status" id="status">loading…</p>
+      <p><a href="./index.html">all steps</a></p>
+    </main>
+    <script type="module">
+      import { rgbPage } from "./rgb.js";
+      rgbPage({ rememberKey: "iroh-workshop:rgb" });
+    </script>
+  </body>
+</html>
