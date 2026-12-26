@@ -43,7 +43,7 @@ a good while.
    ```sh
    # Debian/Ubuntu: python3-venv is a separate package there, and the ESP-IDF
    # build fails halfway without it.
-   sudo apt install build-essential pkg-config libudev-dev python3 python3-venv
+   sudo apt install build-essential pkgconf libudev-dev python3 python3-venv
    # Fedora
    sudo dnf install gcc pkgconf-pkg-config systemd-devel python3
    # Arch
