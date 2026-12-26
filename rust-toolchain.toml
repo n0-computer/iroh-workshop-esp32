@@ -2,5 +2,5 @@
 # A plain nightly: the ESP32-C5 is RISC-V, so no espup toolchain needed. Nightly
 # for build-std (the espidf targets have no prebuilt std), pinned so everyone
 # builds with the same, tested one.
-channel = "nightly-2026-12-26"
+channel = "nightly-2026-09-03"
 components = ["rust-src", "rustfmt", "clippy"]

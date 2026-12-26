@@ -63,10 +63,15 @@ a good while.
    ```sh
    cargo install espflash ldproxy
    ```
-4. Build the first step once:
+4. Build the first step once, during the workshop on the 40C3 network:
 
    ```sh
    cd 01-hello
+   WIFI_CONFIG='40C3:40C3' WIFI_EAP_IDENTITY=40C3 WIFI_EAP_DOMAIN=radius.c3noc.net cargo build --release
+   ```
+
+   For a PSK network, e.g. at home, use:
+   ```sh
    WIFI_CONFIG='your-ssid:your-password' cargo build --release
    ```
 
@@ -96,7 +101,7 @@ the serial monitor:
 
 ```sh
 cd 01-hello
-WIFI_CONFIG='your-ssid:your-password' cargo run --release
+WIFI_CONFIG='40C3:40C3' WIFI_EAP_IDENTITY=40C3 WIFI_EAP_DOMAIN=radius.c3noc.net cargo run --release
 ```
 
 Each step's `main.rs` is short; the boilerplate (WiFi, an iroh endpoint sized
