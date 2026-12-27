@@ -84,7 +84,7 @@ What you need:
 
 - Rust, `espflash` and `ldproxy`
 - A browser; Chrome or Edge for step 5 (Web Bluetooth)
-- [github.com/n0-computer/iroh-workshop-esp32](https://github.com/n0-computer/iroh-workshop-esp32)
+- [github.com/n0-computer/iroh-workshop-esp32](https://github.com/n0-computer/iroh-workshop-esp32/tree/40c3)
   **branch 40c3**
 
 ---
@@ -225,7 +225,7 @@ let changed = tokio::select! {
 
 # Read more
 
-- [github.com/n0-computer/iroh-workshop-esp32](https://github.com/n0-computer/iroh-workshop-esp32)
+- [github.com/n0-computer/iroh-workshop-esp32](https://github.com/n0-computer/iroh-workshop-esp32/tree/40c3)
   **branch 40c3**
 - [blog](https://iroh.computer/blog)
 - [docs.rs/iroh](https://docs.rs/iroh)
