@@ -48,7 +48,8 @@ img { max-width: 100%; max-height: 530px; display: block; margin: 8px auto 0; }
 <section class="slide title">
 <!-- center -->
 <h1>iroh on ESP32</h1>
-<p>Rüdiger Klaehn</p>
+<p>Floris Bruynooghe</p>
+<p>(Rüdiger Klaehn)</p>
 <p>n0.computer</p>
 
 </section>
@@ -503,6 +504,7 @@ iroh compiled to WASM — relay only</title>
 <li>One set of cryptographic primitives</li>
 <li>Use QUIC retransmit logic for coordination frames</li>
 <li>HP frames invisible to middleboxes</li>
+<li>QUIC Multipath</li>
 </ul>
 
 </section>
@@ -777,7 +779,8 @@ iroh compiled to WASM — relay only</title>
 <ul>
 <li>Rust, <code>espflash</code> and <code>ldproxy</code></li>
 <li>A browser; Chrome or Edge for step 5 (Web Bluetooth)</li>
-<li><a href="https://github.com/n0-computer/iroh-workshop-esp32">github.com/n0-computer/iroh-workshop-esp32</a></li>
+<li><a href="https://github.com/n0-computer/iroh-workshop-esp32">github.com/n0-computer/iroh-workshop-esp32</a>
+<strong>branch 40c3</strong></li>
 </ul>
 
 </section>
@@ -805,13 +808,15 @@ iroh compiled to WASM — relay only</title>
 </section>
 <section class="slide">
 <h1>WiFi</h1>
-<p>The venue network is open, so just the SSID:</p>
+<p>The 40C3 network is WPA3Enterprise, use the default credentials:</p>
 <pre style="background-color:#ffffff;">
-<span style="font-weight:bold;color:#a71d5d;">export </span><span style="color:#323232;">WIFI_CONFIG</span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#183691;">UPB-Guest
+<span style="font-weight:bold;color:#a71d5d;">export </span><span style="color:#323232;">WIFI_CONFIG</span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#183691;">&#39;40C3:40C3&#39;
+</span><span style="font-weight:bold;color:#a71d5d;">export </span><span style="color:#323232;">WIFI_EAP_IDENTITY</span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#183691;">40C3
+</span><span style="font-weight:bold;color:#a71d5d;">export </span><span style="color:#323232;">WIFI_EAP_DOMAIN</span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#183691;">radius.c3noc.net
 </span></pre>
 <ul>
 <li>Read at build time, so set it before <code>cargo run</code></li>
-<li>Your own phone hotspot is welcome too: <code>WIFI_CONFIG='ssid:password'</code></li>
+<li>To allow direct connections (not in browser): <code>WIFI_CONFIG='allowany:allowany'</code></li>
 </ul>
 
 </section>
@@ -831,7 +836,9 @@ iroh compiled to WASM — relay only</title>
 <li><strong>Page 1</strong>: the device answers, but turns you away: no protocols yet</li>
 </ul>
 <pre style="background-color:#ffffff;">
-<span style="color:#62a35c;">cd</span><span style="color:#323232;"> 01-hello </span><span style="font-weight:bold;color:#a71d5d;">&amp;&amp; </span><span style="color:#323232;">WIFI_CONFIG</span><span style="font-weight:bold;color:#a71d5d;">=</span><span style="color:#183691;">&#39;ssid:password&#39; </span><span style="color:#323232;">cargo run --release
+<span style="color:#62a35c;">cd</span><span style="color:#323232;"> 01-hello </span><span style="font-weight:bold;color:#a71d5d;">&amp;&amp; </span><span style="color:#323232;">\
+</span><span style="color:#323232;">   WIFI_CONFIG=</span><span style="color:#183691;">&#39;40C3:40C3&#39;</span><span style="color:#323232;"> WIFI_EAP_IDENTITY=40C3 WIFI_EAP_DOMAIN=radius.c3noc.net \
+</span><span style="color:#323232;">   cargo run --release
 </span></pre>
 
 </section>
@@ -913,7 +920,8 @@ iroh compiled to WASM — relay only</title>
 <section class="slide">
 <h1>Read more</h1>
 <ul>
-<li><a href="https://github.com/n0-computer/iroh-workshop-esp32">github.com/n0-computer/iroh-workshop-esp32</a></li>
+<li><a href="https://github.com/n0-computer/iroh-workshop-esp32">github.com/n0-computer/iroh-workshop-esp32</a>
+<strong>branch 40c3</strong></li>
 <li><a href="https://iroh.computer/blog">blog</a></li>
 <li><a href="https://docs.rs/iroh">docs.rs/iroh</a></li>
 <li><a href="https://github.com/n0-computer/iroh">github.com/n0-computer/iroh</a></li>

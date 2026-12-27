@@ -2,7 +2,9 @@
 
 # iroh on ESP32
 
-Rüdiger Klaehn
+Floris Bruynooghe
+
+(Rüdiger Klaehn)
 
 n0.computer
 
@@ -63,6 +65,7 @@ iroh is **QUIC**, but **p2p**
 - One set of cryptographic primitives
 - Use QUIC retransmit logic for coordination frames
 - HP frames invisible to middleboxes
+- QUIC Multipath
 
 ---
 
@@ -82,6 +85,7 @@ What you need:
 - Rust, `espflash` and `ldproxy`
 - A browser; Chrome or Edge for step 5 (Web Bluetooth)
 - [github.com/n0-computer/iroh-workshop-esp32](https://github.com/n0-computer/iroh-workshop-esp32)
+  **branch 40c3**
 
 ---
 
@@ -110,14 +114,17 @@ Failed to connect to WiFi: ESP_ERR_TIMEOUT (error code 263)
 
 # WiFi
 
-The venue network is open, so just the SSID:
+The 40C3 network is WPA3Enterprise, use the default credentials:
+
 
 ```sh
-export WIFI_CONFIG=UPB-Guest
+export WIFI_CONFIG='40C3:40C3'
+export WIFI_EAP_IDENTITY=40C3
+export WIFI_EAP_DOMAIN=radius.c3noc.net
 ```
 
 - Read at build time, so set it before `cargo run`
-- Your own phone hotspot is welcome too: `WIFI_CONFIG='ssid:password'`
+- To allow direct connections (not in browser): `WIFI_CONFIG='allowany:allowany'`
 
 ---
 
@@ -137,7 +144,9 @@ let _router = Router::builder(endpoint).spawn();
 - **Page 1**: the device answers, but turns you away: no protocols yet
 
 ```sh
-cd 01-hello && WIFI_CONFIG='ssid:password' cargo run --release
+cd 01-hello && \
+   WIFI_CONFIG='40C3:40C3' WIFI_EAP_IDENTITY=40C3 WIFI_EAP_DOMAIN=radius.c3noc.net \
+   cargo run --release
 ```
 
 ---
@@ -217,6 +226,7 @@ let changed = tokio::select! {
 # Read more
 
 - [github.com/n0-computer/iroh-workshop-esp32](https://github.com/n0-computer/iroh-workshop-esp32)
+  **branch 40c3**
 - [blog](https://iroh.computer/blog)
 - [docs.rs/iroh](https://docs.rs/iroh)
 - [github.com/n0-computer/iroh](https://github.com/n0-computer/iroh)

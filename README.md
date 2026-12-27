@@ -194,17 +194,17 @@ So its first build compiles ESP-IDF again, with its own
 Steps 1 to 4 are one Cargo workspace, so ESP-IDF is built once for all of
 them. Step 5 has its own build, see above.
 
-| Path | What |
-|---|---|
-| `esp32/` | WiFi, time, the stored key, and the `esp32::N0` endpoint preset |
-| `protocol/` | the light protocols, version 1 (step 3), 2 (step 4) and 3 (step 5) |
-| `01-hello/` … `04-button/` | the steps |
-| `05-lamp/` | the demo, with its own build and Bluetooth settings |
-| `web/` | the pages, one per step (not part of the workspace: it builds for the browser) |
-| `slides/` | the intro talk, see [`slides/README.md`](slides/README.md) |
-| `sdkconfig.defaults` | ESP-IDF settings for all steps (PSRAM, buffer sizes, ...) |
-| `05-lamp/sdkconfig.defaults` | Bluetooth, on top of those, for step 5 only |
-| `.cargo/config.toml` | target, chip (`MCU`), and the flash command |
+| Path                         | What                                                |
+|------------------------------|-----------------------------------------------------|
+| `esp32/`                     | WiFi, time, the stored key, and `esp32::N0` preset  |
+| `protocol/`                  | light protocols                                     |
+| `01-hello/` … `04-button/`   | the steps                                           |
+| `05-lamp/`                   | full demo, separate build, bluetooth                |
+| `web/`                       | the pages, one per step (not part of the workspace) |
+| `slides/`                    | the intro talk, see `slides/README.md`              |
+| `sdkconfig.defaults`         | ESP-IDF settings  (PSRAM, buffer sizes, ...)        |
+| `05-lamp/sdkconfig.defaults` | Bluetooth, on top of those, for step 5 only         |
+| `.cargo/config.toml`         | target, chip (`MCU`), and the flash command         |
 
 ## Troubleshooting
 
