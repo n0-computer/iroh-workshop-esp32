@@ -50,6 +50,9 @@ a good while.
    sudo pacman -S --needed base-devel python
    # macOS: the command line tools bring the compiler.
    xcode-select --install
+   # Nix/NixOS: run in the repository root. The shell from flake.nix also has
+   # the tools from steps 2, 3 and 5, so continue with step 4 inside the devshell.
+   nix develop
    ```
 
    On Linux, to use the board's serial port, add yourself to the `dialout`
